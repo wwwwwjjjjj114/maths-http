@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>错题分类集</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .container {
+            display: flex;
+            height: 100vh;
+            width: 100%;
+        }
+        
+        /* 左侧分类样式 */
+        .categories-sidebar {
+            width: 280px;
+            background: white;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.08);
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .categories-title {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .nav-button {
+            padding: 12px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            border: none;
+            background: #f0f7ff;
+            font-size: 1rem;
+            flex: 1;
+            justify-content: center;
+        }
+        
+        .nav-button.active {
+            background: #3498db;
+            color: white;
+        }
+        
+        .nav-button:hover {
+            background: #e0f0ff;
+        }
+        
+        .nav-button.active:hover {
+            background: #2980b9;
+        }
+        
+        .category-item {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .category-item:hover {
+            background: #f0f7ff;
+        }
+        
+        .category-item.active {
+            background: #3498db;
+            color: white;
+        }
+        
+        .favorite-count {
+            background: #e74c3c;
+            color: white;
+            border-radius: 10px;
+            padding: 2px 8px;
+            font-size: 0.8rem;
+        }
+        
+        /* 右侧内容区域 */
+        .content-area {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1rem;
+        }
+        
+        /* 习题总览样式 */
+        .overview-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .question-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+        
+        .question-card:hover {
+            transform: translateY(-3px);
+        }
+        
+        .question-card-header {
+            padding: 12px 15px;
+            background: #3498db;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .question-card-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        
+        .question-card-favorite {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+        
+        .question-card-content {
+            padding: 15px;
+        }
+        
+        .question-card-img {
+            width: 100%;
+            height: auto;
+            border-radius: 6px;
+            max-height: 200px;
+            object-fit: contain;
+        }
+        
+        /* 收藏页面样式 */
+        .favorites-container {
+            width: 100%;
+            display: none;
+        }
+        
+        .favorites-categories {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .favorite-category {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+        
+        .favorite-category-header {
+            padding: 15px 20px;
+            background: #3498db;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        
+        .favorite-category-content {
+            padding: 15px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+        }
+        
+        .favorite-item {
+            background: #f8f9fa;
+            border-radius: 6px;
+            overflow: hidden;
+            transition: transform 0.3s;
+        }
+        
+        .favorite-item:hover {
+            transform: translateY(-2px);
+        }
+        
+        .favorite-item-header {
+            padding: 12px 15px;
+            background: #2c3e50;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .favorite-item-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        
+        .favorite-item-remove {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+        
+        .favorite-item-content {
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .favorite-question, .favorite-answer {
+            margin-bottom: 15px;
+        }
+        
+        .favorite-item-label {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+        
+        .favorite-item-img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: transform 0.3s;
+            max-height: 200px;
+            object-fit: contain;
+        }
+        
+        .favorite-item-img:hover {
+            transform: scale(1.03);
+        }
+        
+        /* 图片放大模态框 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            max-width: 95%;
+            max-height: 95%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .modal-image-container {
+            position: relative;
+            overflow: hidden;
+            max-width: 100%;
+            max-height: 70vh;
+        }
+        
+        .modal-image {
+            max-width: 100%;
+            max-height: 70vh;
+            border-radius: 8px;
+            transition: transform 0.3s;
+        }
+        
+        /* 移动端图片旋转 */
+        .modal-image.rotated {
+            transform: rotate(90deg);
+            max-height: 80vw;
+            max-width: 80vh;
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+            z-index: 1001;
+        }
+        
+        .modal-favorite {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            font-size: 1.3rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1001;
+            transition: all 0.3s;
+        }
+        
+        .modal-favorite.active {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        /* 上一题/下一题按钮 */
+        .modal-nav {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1001;
+        }
+        
+        .modal-prev {
+            top: 15px;
+            left: 50%;
+            transform: translateX(-60px);
+        }
+        
+        .modal-next {
+            top: 15px;
+            left: 50%;
+            transform: translateX(10px);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            color: #7f8c8d;
+            font-size: 0.85rem;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+            font-size: 1.1rem;
+        }
+        
+        .error-state {
+            text-align: center;
+            padding: 40px;
+            color: #e74c3c;
+            font-size: 1.1rem;
+        }
+        
+        .loading-state {
+            text-align: center;
+            padding: 40px;
+            color: #3498db;
+            font-size: 1.1rem;
+        }
+        
+        /* 收藏分类样式 */
+        .favorite-category-item {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fff5f5;
+        }
+        
+        .favorite-category-item:hover {
+            background: #ffeaea;
+        }
+        
+        .favorite-category-item.active {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .favorite-category-count {
+            background: #3498db;
+            color: white;
+            border-radius: 10px;
+            padding: 2px 8px;
+            font-size: 0.8rem;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: row;
+                height: 100vh;
+            }
+            
+            /* 移动端布局优化：左右比例1:3 */
+            .categories-sidebar {
+                width: 25%; /* 1份 */
+                min-width: 120px;
+                padding: 15px;
+            }
+            
+            .content-area {
+                width: 75%; /* 3份 */
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .subtitle {
+                font-size: 0.9rem;
+            }
+            
+            .overview-container {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            
+            .favorite-category-content {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            
+            .nav-buttons {
+                flex-direction: column;
+            }
+            
+            .modal-nav {
+                width: 40px;
+                height: 40px;
+                font-size: 1.2rem;
+            }
+            
+            .modal-prev {
+                transform: translateX(-50px);
+            }
+            
+            .modal-next {
+                transform: translateX(10px);
+            }
+            
+            .modal-favorite, .modal-close {
+                width: 40px;
+                height: 40px;
+                font-size: 1.1rem;
+            }
+            
+            .modal-image {
+                max-height: 60vh;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .categories-sidebar {
+                width: 25%; /* 保持1:3比例 */
+                padding: 10px;
+            }
+            
+            .content-area {
+                width: 75%; /* 保持1:3比例 */
+                padding: 10px;
+            }
+            
+            .categories-title {
+                font-size: 1.1rem;
+            }
+            
+            .nav-button {
+                padding: 10px;
+                font-size: 0.9rem;
+            }
+            
+            .category-item {
+                padding: 10px;
+                font-size: 0.9rem;
+            }
+            
+            h1 {
+                font-size: 1.3rem;
+            }
+            
+            .subtitle {
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 左侧分类导航 -->
+        <div class="categories-sidebar">
+            <!-- 导航按钮 -->
+            <div class="nav-buttons">
+                <button class="nav-button active" data-tab="questions">错题栏</button>
+                <button class="nav-button" data-tab="favorites">收藏栏</button>
+            </div>
+            
+            <div class="categories-title" id="categories-title">分类导航</div>
+            <div id="categories-list">
+                <div class="loading-state">正在加载分类...</div>
+            </div>
+        </div>
+        
+        <!-- 右侧内容区域 -->
+        <div class="content-area">
+            <header>
+                <h1>错题分类集</h1>
+                <p class="subtitle" id="subtitle">点击左侧分类查看错题，点击题目显示答案</p>
+            </header>
+            
+            <!-- 习题页面 -->
+            <div class="questions-container" id="questions-tab">
+                <!-- 习题总览 -->
+                <div class="overview-container" id="overview-section">
+                    <div class="loading-state"></div>
+                </div>
+            </div>
+            
+            <!-- 收藏页面 -->
+            <div class="favorites-container" id="favorites-tab">
+                <div class="favorites-categories" id="favorites-content">
+                    <div class="loading-state"></div>
+                </div>
+            </div>
+            
+            <footer>
+                <p>© 2025初三 错题集 | 数据来源: 初三年级</p>
+            </footer>
+        </div>
+    </div>
+
+    <!-- 图片放大模态框 -->
+    <div class="modal-overlay" id="image-modal">
+        <button class="modal-close" id="modal-close">&times;</button>
+        <button class="modal-favorite" id="modal-favorite">☆</button>
+        <button class="modal-nav modal-prev" id="modal-prev">↑</button>
+        <button class="modal-nav modal-next" id="modal-next">↓</button>
+        <div class="modal-content">
+            <div class="modal-image-container">
+                <img src="" alt="放大图片" class="modal-image" id="modal-image">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const categoriesList = document.getElementById('categories-list');
+            const categoriesTitle = document.getElementById('categories-title');
+            const questionsContainer = document.getElementById('questions-tab');
+            const favoritesContainer = document.getElementById('favorites-tab');
+            const favoritesContent = document.getElementById('favorites-content');
+            const overviewSection = document.getElementById('overview-section');
+            const subtitle = document.getElementById('subtitle');
+            const modalImage = document.getElementById('modal-image');
+            
+            // 导航按钮
+            const navButtons = document.querySelectorAll('.nav-button');
+            
+            // 图片放大相关元素
+            const imageModal = document.getElementById('image-modal');
+            const modalClose = document.getElementById('modal-close');
+            const modalFavorite = document.getElementById('modal-favorite');
+            const modalPrev = document.getElementById('modal-prev');
+            const modalNext = document.getElementById('modal-next');
+            
+            // 使用多个备用的数据源
+            const dataSources = [
+                'https://gitee.com/Rong-_123/math-home-update/raw/master/picture.txt',
+                'https://raw.githubusercontent.com/Rong-_123/math-home-update/master/picture.txt'
+            ];
+            
+            // 使用多个备用的CORS代理
+            const proxyUrls = [
+                'https://api.codetabs.com/v1/proxy?quest=',
+                'https://cors-anywhere.herokuapp.com/',
+                'https://corsproxy.io/?'
+            ];
+            
+            // 全局变量
+            let currentCategory = null;
+            let currentQuestions = [];
+            let currentIndex = 0;
+            let isModalShowingAnswer = false;
+            let favorites = JSON.parse(localStorage.getItem('favorites')) || {};
+            let categorizedQuestions = {};
+            let isFavoritesMode = false;
+            let currentFavoritesList = []; // 当前收藏分类下的收藏项列表
+            
+            // 初始化导航按钮
+            navButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const tab = this.getAttribute('data-tab');
+                    
+                    // 更新导航状态
+                    navButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // 显示对应标签页
+                    if (tab === 'questions') {
+                        questionsContainer.style.display = 'block';
+                        favoritesContainer.style.display = 'none';
+                        isFavoritesMode = false;
+                        subtitle.textContent = '点击左侧分类查看错题';
+                        categoriesTitle.textContent = '分类导航';
+                        
+                        // 重置分类列表
+                        createCategoryNavigation(categorizedQuestions);
+                        
+                        // 重置当前分类
+                        currentCategory = null;
+                        document.querySelectorAll('.category-item').forEach(item => {
+                            item.classList.remove('active');
+                        });
+                    } else if (tab === 'favorites') {
+                        questionsContainer.style.display = 'none';
+                        favoritesContainer.style.display = 'block';
+                        isFavoritesMode = true;
+                        subtitle.textContent = '点击左侧分类查看收藏的题目与答案';
+                        categoriesTitle.textContent = '收藏分类';
+                        
+                        // 创建收藏分类导航
+                        createFavoriteCategoryNavigation();
+                        
+                        // 重置当前分类
+                        currentCategory = null;
+                        document.querySelectorAll('.category-item').forEach(item => {
+                            item.classList.remove('active');
+                        });
+                    }
+                });
+            });
+            
+            // 加载数据
+            loadData();
+            
+            async function loadData() {
+                let success = false;
+                
+                // 尝试不同的数据源和代理组合
+                for (const dataSource of dataSources) {
+                    for (const proxyUrl of proxyUrls) {
+                        try {
+                            console.log(`尝试从 ${proxyUrl}${dataSource} 加载数据`);
+                            const response = await fetchWithTimeout(`${proxyUrl}${dataSource}`, 10000);
+                            
+                            if (!response.ok) {
+                                throw new Error(`HTTP ${response.status}`);
+                            }
+                            
+                            const data = await response.text();
+                            
+                            // 解析文本数据并分类
+                            categorizedQuestions = parseAndCategorizeQuestions(data);
+                            
+                            if (Object.keys(categorizedQuestions).length === 0) {
+                                throw new Error('数据格式不正确');
+                            }
+                            
+                            // 创建分类导航
+                            createCategoryNavigation(categorizedQuestions);
+                            success = true;
+                            console.log('数据加载成功');
+                            break;
+                        } catch (error) {
+                            console.warn(`从 ${proxyUrl}${dataSource} 加载失败:`, error.message);
+                            continue;
+                        }
+                    }
+                    if (success) break;
+                }
+                
+                if (!success) {
+                    console.error('所有数据源都加载失败');
+                    categoriesList.innerHTML = '<div class="error-state">网络异常，请检查网络连接后刷新页面</div>';
+                    overviewSection.innerHTML = '<div class="error-state">网络异常，无法加载错题数据</div>';
+                }
+            }
+            
+            // 带超时的fetch函数
+            function fetchWithTimeout(url, timeout = 10000) {
+                return Promise.race([
+                    fetch(url),
+                    new Promise((_, reject) =>
+                        setTimeout(() => reject(new Error('请求超时')), timeout)
+                    )
+                ]);
+            }
+            
+            function parseAndCategorizeQuestions(text) {
+                const categorized = {};
+                
+                // 多种格式的正则表达式匹配
+                const regexPatterns = [
+                    /【([^_]+)_([^】]+)】\s*(https?:\/\/[^\s]+)/g,
+                    /\[([^_]+)_([^\]]+)\]\s*(https?:\/\/[^\s]+)/g,
+                    /([^_]+)_([^\s]+)\s*(https?:\/\/[^\s]+)/g
+                ];
+                
+                let matchFound = false;
+                
+                for (const regex of regexPatterns) {
+                    let match;
+                    regex.lastIndex = 0; // 重置正则表达式
+                    
+                    while ((match = regex.exec(text)) !== null) {
+                        matchFound = true;
+                        const category = match[1].trim();
+                        const title = match[2].trim();
+                        const imageUrl = match[3];
+                        
+                        if (!categorized[category]) {
+                            categorized[category] = [];
+                        }
+                        
+                        // 判断是题目还是答案
+                        if (title.includes('题目')) {
+                            // 查找对应的答案
+                            const answerTitle = title.replace('题目', '答案');
+                            categorized[category].push({
+                                title: title,
+                                imageUrl: imageUrl,
+                                type: 'question',
+                                answerTitle: answerTitle
+                            });
+                        } else if (title.includes('答案')) {
+                            // 查找对应的题目
+                            const questionTitle = title.replace('答案', '题目');
+                            categorized[category].push({
+                                title: title,
+                                imageUrl: imageUrl,
+                                type: 'answer',
+                                questionTitle: questionTitle
+                            });
+                        } else {
+                            // 其他类型，直接添加
+                            categorized[category].push({
+                                title: title,
+                                imageUrl: imageUrl,
+                                type: 'other'
+                            });
+                        }
+                    }
+                    
+                    if (matchFound) break;
+                }
+                
+                if (!matchFound) {
+                    console.warn('未找到匹配的数据格式');
+                    return {};
+                }
+                
+                // 将题目和答案配对
+                Object.keys(categorized).forEach(category => {
+                    const items = categorized[category];
+                    const pairedItems = [];
+                    
+                    // 先找出所有题目
+                    items.forEach(item => {
+                        if (item.type === 'question') {
+                            // 查找对应的答案
+                            const answer = items.find(i => 
+                                i.type === 'answer' && i.title === item.answerTitle
+                            );
+                            
+                            if (answer) {
+                                pairedItems.push({
+                                    question: item,
+                                    answer: answer
+                                });
+                            } else {
+                                // 没有找到答案的题目
+                                pairedItems.push({
+                                    question: item,
+                                    answer: null
+                                });
+                            }
+                        }
+                    });
+                    
+                    // 添加没有配对的答案和其他项目
+                    items.forEach(item => {
+                        if (item.type === 'answer') {
+                            const isPaired = pairedItems.some(pair => 
+                                pair.answer && pair.answer.title === item.title
+                            );
+                            if (!isPaired) {
+                                pairedItems.push({
+                                    question: null,
+                                    answer: item
+                                });
+                            }
+                        } else if (item.type === 'other') {
+                            pairedItems.push({
+                                question: item,
+                                answer: null
+                            });
+                        }
+                    });
+                    
+                    categorized[category] = pairedItems;
+                });
+                
+                return categorized;
+            }
+            
+            function createCategoryNavigation(categorizedQuestions) {
+                // 清空现有分类
+                categoriesList.innerHTML = '';
+                
+                if (Object.keys(categorizedQuestions).length === 0) {
+                    categoriesList.innerHTML = '<div class="empty-state">暂无分类数据</div>';
+                    return;
+                }
+                
+                // 为每个分类创建导航项
+                Object.keys(categorizedQuestions).forEach(category => {
+                    const categoryItem = document.createElement('div');
+                    categoryItem.className = 'category-item';
+                    
+                    // 计算该分类的收藏数量
+                    const favoriteCount = favorites[category] ? Object.keys(favorites[category]).length : 0;
+                    
+                    categoryItem.innerHTML = `
+                        <span>${category}</span>
+                        ${favoriteCount > 0 ? `<span class="favorite-count">${favoriteCount}</span>` : ''}
+                    `;
+                    
+                    categoryItem.addEventListener('click', function() {
+                        // 移除其他分类的active状态
+                        document.querySelectorAll('.category-item').forEach(item => {
+                            item.classList.remove('active');
+                        });
+                        
+                        // 设置当前分类为active
+                        this.classList.add('active');
+                        
+                        // 显示该分类下的错题
+                        currentCategory = category;
+                        currentQuestions = categorizedQuestions[category];
+                        
+                        // 渲染总览页面
+                        renderOverview(currentQuestions);
+                    });
+                    
+                    categoriesList.appendChild(categoryItem);
+                });
+            }
+            
+            function createFavoriteCategoryNavigation() {
+                // 清空现有分类
+                categoriesList.innerHTML = '';
+                
+                // 如果没有收藏，显示提示
+                if (Object.keys(favorites).length === 0) {
+                    categoriesList.innerHTML = '<div class="empty-state">暂无收藏</div>';
+                    return;
+                }
+                
+                // 为每个有收藏的分类创建导航项
+                Object.keys(favorites).forEach(category => {
+                    const categoryFavorites = favorites[category];
+                    
+                    if (Object.keys(categoryFavorites).length === 0) return;
+                    
+                    const categoryItem = document.createElement('div');
+                    categoryItem.className = 'favorite-category-item';
+                    
+                    categoryItem.innerHTML = `
+                        <span>${category}</span>
+                        <span class="favorite-category-count">${Object.keys(categoryFavorites).length}</span>
+                    `;
+                    
+                    categoryItem.addEventListener('click', function() {
+                        // 移除其他分类的active状态
+                        document.querySelectorAll('.favorite-category-item').forEach(item => {
+                            item.classList.remove('active');
+                        });
+                        
+                        // 设置当前分类为active
+                        this.classList.add('active');
+                        
+                        // 显示该分类下的收藏
+                        currentCategory = category;
+                        renderFavoritesByCategory(category);
+                    });
+                    
+                    categoriesList.appendChild(categoryItem);
+                });
+            }
+            
+            function renderOverview(questions) {
+                overviewSection.innerHTML = '';
+                
+                if (!questions || questions.length === 0) {
+                    overviewSection.innerHTML = '<div class="empty-state">该分类下暂无错题</div>';
+                    return;
+                }
+                
+                questions.forEach((pair, index) => {
+                    const question = pair.question || pair.answer;
+                    
+                    if (!question) return;
+                    
+                    const questionCard = document.createElement('div');
+                    questionCard.className = 'question-card';
+                    questionCard.setAttribute('data-index', index);
+                    
+                    const isFavorited = favorites[currentCategory] && 
+                                       favorites[currentCategory][question.title] && 
+                                       favorites[currentCategory][question.title].pair;
+                    
+                    questionCard.innerHTML = `
+                        <div class="question-card-header">
+                            <div class="question-card-title">${question.title}</div>
+                            <button class="question-card-favorite" data-index="${index}">
+                                ${isFavorited ? '★' : '☆'}
+                            </button>
+                        </div>
+                        <div class="question-card-content">
+                            <img src="${question.imageUrl}" alt="${question.title}" class="question-card-img" loading="lazy">
+                        </div>
+                    `;
+                    
+                    // 添加图片点击事件 - 放大图片
+                    const img = questionCard.querySelector('.question-card-img');
+                    img.addEventListener('click', function() {
+                        currentIndex = index;
+                        isModalShowingAnswer = false;
+                        modalImage.src = question.imageUrl;
+                        modalImage.alt = question.title;
+                        imageModal.style.display = 'flex';
+                        
+                        // 更新模态框收藏按钮状态
+                        updateModalFavoriteButton();
+                    });
+                    
+                    // 添加收藏按钮点击事件
+                    const favoriteBtn = questionCard.querySelector('.question-card-favorite');
+                    favoriteBtn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        toggleFavorite(index);
+                        
+                        // 更新按钮状态
+                        const isFavorited = favorites[currentCategory] && 
+                                           favorites[currentCategory][question.title] && 
+                                           favorites[currentCategory][question.title].pair;
+                        favoriteBtn.textContent = isFavorited ? '★' : '☆';
+                        
+                        // 更新模态框收藏按钮状态
+                        updateModalFavoriteButton();
+                        
+                        // 更新分类导航中的收藏计数
+                        updateCategoryFavoriteCount(currentCategory);
+                    });
+                    
+                    overviewSection.appendChild(questionCard);
+                });
+            }
+            
+            function toggleFavorite(index) {
+                if (!currentCategory || !currentQuestions || currentQuestions.length === 0) return;
+                
+                const pair = currentQuestions[index];
+                const question = pair.question || pair.answer;
+                
+                if (!question) return;
+                
+                // 初始化分类收藏对象
+                if (!favorites[currentCategory]) {
+                    favorites[currentCategory] = {};
+                }
+                
+                // 切换收藏状态
+                if (favorites[currentCategory][question.title] && 
+                    favorites[currentCategory][question.title].pair) {
+                    
+                    // 取消收藏
+                    delete favorites[currentCategory][question.title];
+                } else {
+                    // 收藏题目和答案对
+                    favorites[currentCategory][question.title] = {
+                        title: question.title,
+                        pair: pair
+                    };
+                }
+                
+                // 保存到本地存储
+                localStorage.setItem('favorites', JSON.stringify(favorites));
+            }
+            
+            // 更新模态框收藏按钮状态
+            function updateModalFavoriteButton() {
+                if (!currentCategory || !currentQuestions || currentQuestions.length === 0) return;
+                
+                const pair = currentQuestions[currentIndex];
+                const question = pair.question || pair.answer;
+                
+                if (!question) return;
+                
+                const isFavorited = favorites[currentCategory] && 
+                                   favorites[currentCategory][question.title] && 
+                                   favorites[currentCategory][question.title].pair;
+                
+                modalFavorite.textContent = isFavorited ? '★' : '☆';
+                modalFavorite.classList.toggle('active', isFavorited);
+            }
+            
+            // 更新分类导航中的收藏计数
+            function updateCategoryFavoriteCount(category) {
+                const categoryItems = document.querySelectorAll('.category-item');
+                categoryItems.forEach(item => {
+                    if (item.textContent.includes(category)) {
+                        const favoriteCount = favorites[category] ? Object.keys(favorites[category]).length : 0;
+                        const countSpan = item.querySelector('.favorite-count');
+                        
+                        if (favoriteCount > 0) {
+                            if (countSpan) {
+                                countSpan.textContent = favoriteCount;
+                            } else {
+                                const newCountSpan = document.createElement('span');
+                                newCountSpan.className = 'favorite-count';
+                                newCountSpan.textContent = favoriteCount;
+                                item.appendChild(newCountSpan);
+                            }
+                        } else if (countSpan) {
+                            countSpan.remove();
+                        }
+                    }
+                });
+            }
+            
+            // 关闭模态框
+            modalClose.addEventListener('click', function() {
+                imageModal.style.display = 'none';
+            });
+            
+            // 点击模态框背景关闭
+            imageModal.addEventListener('click', function(e) {
+                if (e.target === imageModal) {
+                    imageModal.style.display = 'none';
+                }
+            });
+            
+            // 模态框上一题
+            modalPrev.addEventListener('click', function(e) {
+                e.stopPropagation();
+                
+                if (isFavoritesMode && currentCategory) {
+                    // 收藏模式下，只操作当前收藏分类
+                    const categoryFavorites = favorites[currentCategory];
+                    if (categoryFavorites && currentIndex > 0) {
+                        currentIndex--;
+                        const favorite = Object.values(categoryFavorites)[currentIndex];
+                        const question = favorite.pair.question || favorite.pair.answer;
+                        isModalShowingAnswer = false;
+                        modalImage.src = question.imageUrl;
+                        modalImage.alt = question.title;
+                        updateModalFavoriteButton();
+                    }
+                } else {
+                    // 原来的错题栏逻辑
+                    if (currentIndex > 0) {
+                        currentIndex--;
+                        const question = currentQuestions[currentIndex].question || currentQuestions[currentIndex].answer;
+                        isModalShowingAnswer = false;
+                        modalImage.src = question.imageUrl;
+                        modalImage.alt = question.title;
+                        updateModalFavoriteButton();
+                    }
+                }
+            });
+
+            // 模态框下一题
+            modalNext.addEventListener('click', function(e) {
+                e.stopPropagation();
+                
+                if (isFavoritesMode && currentCategory) {
+                    // 收藏模式下，只操作当前收藏分类
+                    const categoryFavorites = favorites[currentCategory];
+                    const favoriteCount = categoryFavorites ? Object.keys(categoryFavorites).length : 0;
+                    if (categoryFavorites && currentIndex < favoriteCount - 1) {
+                        currentIndex++;
+                        const favorite = Object.values(categoryFavorites)[currentIndex];
+                        const question = favorite.pair.question || favorite.pair.answer;
+                        isModalShowingAnswer = false;
+                        modalImage.src = question.imageUrl;
+                        modalImage.alt = question.title;
+                        updateModalFavoriteButton();
+                    }
+                } else {
+                    // 原来的错题栏逻辑
+                    if (currentIndex < currentQuestions.length - 1) {
+                        currentIndex++;
+                        const question = currentQuestions[currentIndex].question || currentQuestions[currentIndex].answer;
+                        isModalShowingAnswer = false;
+                        modalImage.src = question.imageUrl;
+                        modalImage.alt = question.title;
+                        updateModalFavoriteButton();
+                    }
+                }
+            });
+            
+            // 模态框收藏按钮点击事件
+            modalFavorite.addEventListener('click', function(e) {
+                e.stopPropagation();
+                toggleFavorite(currentIndex);
+                updateModalFavoriteButton();
+                
+                // 更新总览页面中的收藏按钮状态
+                const questionCard = document.querySelector(`.question-card[data-index="${currentIndex}"]`);
+                if (questionCard) {
+                    const favoriteBtn = questionCard.querySelector('.question-card-favorite');
+                    const pair = currentQuestions[currentIndex];
+                    const question = pair.question || pair.answer;
+                    
+                    const isFavorited = favorites[currentCategory] && 
+                                       favorites[currentCategory][question.title] && 
+                                       favorites[currentCategory][question.title].pair;
+                    
+                    favoriteBtn.textContent = isFavorited ? '★' : '☆';
+                }
+                
+                // 更新分类导航中的收藏计数
+                updateCategoryFavoriteCount(currentCategory);
+            });
+            
+            // 鼠标滑动换题功能
+            let touchStartX = 0;
+            let touchStartY = 0;
+            
+            imageModal.addEventListener('touchstart', function(e) {
+                touchStartX = e.touches[0].clientX;
+                touchStartY = e.touches[0].clientY;
+            });
+            
+            imageModal.addEventListener('touchend', function(e) {
+                if (!touchStartX || !touchStartY) return;
+                
+                const touchEndX = e.changedTouches[0].clientX;
+                const touchEndY = e.changedTouches[0].clientY;
+                
+                const diffX = touchStartX - touchEndX;
+                const diffY = touchStartY - touchEndY;
+                
+                // 水平滑动距离大于垂直滑动距离，且大于50px才触发换题
+                if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 50) {
+                    if (diffX > 0) {
+                        // 向左滑动，下一题
+                        modalNext.click();
+                    } else {
+                        // 向右滑动，上一题
+                        modalPrev.click();
+                    }
+                }
+                
+                // 重置触摸起点
+                touchStartX = 0;
+                touchStartY = 0;
+            });
+            
+            // 鼠标滚轮切换题目
+            document.addEventListener('wheel', function(e) {
+                if (imageModal.style.display === 'flex') {
+                    e.preventDefault();
+                    
+                    if (e.deltaY > 0) {
+                        // 向下滚动，下一题
+                        modalNext.click();
+                    } else if (e.deltaY < 0) {
+                        // 向上滚动，上一题
+                        modalPrev.click();
+                    }
+                }
+            });
+            
+            // 渲染收藏页面（按分类）
+            function renderFavorites() {
+                favoritesContent.innerHTML = '';
+                
+                if (Object.keys(favorites).length === 0) {
+                    favoritesContent.innerHTML = '<div class="empty-state">暂无收藏的题目</div>';
+                    return;
+                }
+                
+                // 显示所有收藏
+                Object.keys(favorites).forEach(category => {
+                    const categoryFavorites = favorites[category];
+                    
+                    if (Object.keys(categoryFavorites).length === 0) return;
+                    
+                    const categorySection = document.createElement('div');
+                    categorySection.className = 'favorite-category';
+                    
+                    categorySection.innerHTML = `
+                        <div class="favorite-category-header">
+                            ${category} (${Object.keys(categoryFavorites).length}个收藏)
+                        </div>
+                        <div class="favorite-category-content">
+                            <!-- 收藏项将通过JavaScript动态生成 -->
+                        </div>
+                    `;
+                    
+                    const categoryContent = categorySection.querySelector('.favorite-category-content');
+                    
+                    Object.values(categoryFavorites).forEach(favorite => {
+                        const favoriteItem = document.createElement('div');
+                        favoriteItem.className = 'favorite-item';
+                        
+                        const pair = favorite.pair;
+                        const question = pair.question || pair.answer;
+                        
+                        favoriteItem.innerHTML = `
+    <div class="favorite-item-header">
+        <div class="favorite-item-title">${question.title}</div>
+        <button class="favorite-item-remove" data-category="${category}" data-title="${question.title}">×</button>
+    </div>
+    <div class="favorite-item-content">
+        ${pair.question ? `
+            <div class="favorite-question">
+                <div class="favorite-item-label">题目:</div>
+                <img src="${pair.question.imageUrl}" alt="${pair.question.title}" class="favorite-item-img" loading="lazy">
+            </div>
+        ` : ''}
+        ${pair.answer ? `
+            <div class="favorite-answer">
+                <div class="favorite-item-label">答案:</div>
+                <img src="${pair.answer.imageUrl}" alt="${pair.answer.title}" class="favorite-item-img" loading="lazy">
+            </div>
+        ` : ''}
+    </div>
+`;
+                        
+                        // 添加图片点击事件
+                        const imgs = favoriteItem.querySelectorAll('.favorite-item-img');
+                        imgs.forEach(img => {
+                            img.addEventListener('click', function() {
+                                modalImage.src = this.src;
+                                modalImage.alt = this.alt;
+                                imageModal.style.display = 'flex';
+                                
+                                // 移动端图片旋转
+                                if (window.innerWidth <= 768) {
+                                    modalImage.classList.add('rotated');
+                                } else {
+                                    modalImage.classList.remove('rotated');
+                                }
+                            });
+                        });
+                        
+                        // 添加删除按钮点击事件
+                        const removeBtn = favoriteItem.querySelector('.favorite-item-remove');
+                        removeBtn.addEventListener('click', function() {
+                            const category = this.getAttribute('data-category');
+                            const title = this.getAttribute('data-title');
+                            
+                            delete favorites[category][title];
+                            localStorage.setItem('favorites', JSON.stringify(favorites));
+                            
+                            // 重新渲染收藏页面
+                            if (isFavoritesMode && currentCategory) {
+                                renderFavoritesByCategory(currentCategory);
+                            } else {
+                                renderFavorites();
+                            }
+                            
+                            // 更新分类导航中的收藏计数
+                            updateCategoryFavoriteCount(category);
+                            
+                            // 更新收藏分类导航
+                            if (isFavoritesMode) {
+                                createFavoriteCategoryNavigation();
+                            }
+                        });
+                        
+                        categoryContent.appendChild(favoriteItem);
+                    });
+                    
+                    favoritesContent.appendChild(categorySection);
+                });
+            }
+            
+            // 按分类渲染收藏内容
+            function renderFavoritesByCategory(category) {
+                favoritesContent.innerHTML = '';
+                
+                const categoryFavorites = favorites[category];
+                
+                if (!categoryFavorites || Object.keys(categoryFavorites).length === 0) {
+                    favoritesContent.innerHTML = '<div class="empty-state">该分类下暂无收藏</div>';
+                    return;
+                }
+                
+                // 更新当前收藏列表
+                currentFavoritesList = Object.values(categoryFavorites);
+                
+                const categorySection = document.createElement('div');
+                categorySection.className = 'favorite-category';
+                
+                categorySection.innerHTML = `
+                    <div class="favorite-category-header">
+                        ${category} (${Object.keys(categoryFavorites).length}个收藏)
+                    </div>
+                    <div class="favorite-category-content">
+                        <!-- 收藏项将通过JavaScript动态生成 -->
+                    </div>
+                `;
+                
+                const categoryContent = categorySection.querySelector('.favorite-category-content');
+                
+                currentFavoritesList.forEach((favorite, index) => {
+                    const favoriteItem = document.createElement('div');
+                    favoriteItem.className = 'favorite-item';
+                    
+                    const pair = favorite.pair;
+                    const question = pair.question || pair.answer;
+                    
+                    favoriteItem.innerHTML = `
+    <div class="favorite-item-header">
+        <div class="favorite-item-title">${question.title}</div>
+        <button class="favorite-item-remove" data-category="${category}" data-title="${question.title}">×</button>
+    </div>
+    <div class="favorite-item-content">
+        ${pair.question ? `
+            <div class="favorite-question">
+                <div class="favorite-item-label">题目:</div>
+                <img src="${pair.question.imageUrl}" alt="${pair.question.title}" class="favorite-item-img" loading="lazy">
+            </div>
+        ` : ''}
+        ${pair.answer ? `
+            <div class="favorite-answer">
+                <div class="favorite-item-label">答案:</div>
+                <img src="${pair.answer.imageUrl}" alt="${pair.answer.title}" class="favorite-item-img" loading="lazy">
+            </div>
+        ` : ''}
+    </div>
+`;
+                    
+                    // 添加图片点击事件
+                    const imgs = favoriteItem.querySelectorAll('.favorite-item-img');
+                    imgs.forEach((img, imgIndex) => {
+                        img.addEventListener('click', function() {
+                            // 设置当前索引为这个收藏项在分类中的位置
+                            currentIndex = index;
+                            modalImage.src = this.src;
+                            modalImage.alt = this.alt;
+                            imageModal.style.display = 'flex';
+                            
+                            // 更新模态框收藏按钮状态
+                            updateModalFavoriteButton();
+                        });
+                    });
+                    
+                    // 添加删除按钮点击事件
+                    const removeBtn = favoriteItem.querySelector('.favorite-item-remove');
+                    removeBtn.addEventListener('click', function() {
+                        const category = this.getAttribute('data-category');
+                        const title = this.getAttribute('data-title');
+                        
+                        delete favorites[category][title];
+                        localStorage.setItem('favorites', JSON.stringify(favorites));
+                        
+                        // 重新渲染收藏页面
+                        renderFavoritesByCategory(category);
+                        
+                        // 更新分类导航中的收藏计数
+                        updateCategoryFavoriteCount(category);
+                        
+                        // 更新收藏分类导航
+                        createFavoriteCategoryNavigation();
+                    });
+                    
+                    categoryContent.appendChild(favoriteItem);
+                });
+                
+                favoritesContent.appendChild(categorySection);
+            }
+            
+            // 键盘导航
+            document.addEventListener('keydown', function(e) {
+                if (imageModal.style.display === 'flex') {
+                    // 在模态框中
+                    switch(e.key) {
+                        case 'Escape':
+                            imageModal.style.display = 'none';
+                            break;
+                        case 'ArrowUp':
+                            modalPrev.click();
+                            break;
+                        case 'ArrowDown':
+                            modalNext.click();
+                            break;
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
